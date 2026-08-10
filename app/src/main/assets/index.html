@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pickle Fun Matchups</title>
+<meta name="theme-color" content="#0A3D52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pickle Matchups">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --court-blue-deep:#0A3D52;
+    --court-blue:#136485;
+    --court-blue-soft:#1c7a9e;
+    --kitchen-white:#F4F8F7;
+    --line-white:#FFFFFF;
+    --optic-yellow:#DCEB3F;
+    --optic-yellow-deep:#c4d22f;
+    --paddle-orange:#F2661E;
+    --paddle-orange-deep:#d65513;
+    --ink:#12242B;
+    --ink-soft:#4C6068;
+    --hairline:#D3DFE1;
+    --shadow:0 4px 16px rgba(10,61,82,0.10);
+    --shadow-lg:0 12px 32px rgba(10,61,82,0.18);
+    --radius:14px;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--kitchen-white);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:800;
+    letter-spacing:0.01em;
+    margin:0;
+  }
+
+  .mono{ font-family:'IBM Plex Mono',monospace; }
+
+  button{ font-family:inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible{
+    outline:3px solid var(--paddle-orange);
+    outline-offset:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+
+  /* ---------- Scoreboard header ---------- */
+  .scoreboard{
+    background:linear-gradient(180deg,var(--court-blue-deep),#082e3f);
+    color:var(--line-white);
+    padding:18px 24px 20px;
+  }
+  .scoreboard-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand-ball{
+    width:26px;height:26px;border-radius:50%;
+    background:var(--optic-yellow);
+    box-shadow:inset -3px -3px 0 rgba(0,0,0,0.15);
+    position:relative;
+    flex-shrink:0;
+  }
+  .brand-ball::before,.brand-ball::after{
+    content:"";
+    position:absolute;
+    background:var(--ink);
+    opacity:0.35;
+    border-radius:2px;
+  }
+  .brand-ball::before{ width:4px;height:4px;top:5px;left:6px;border-radius:50%; }
+  .brand-ball::after{ width:4px;height:4px;bottom:6px;right:5px;border-radius:50%; }
+  .brand h1{
+    font-size:clamp(20px,3vw,28px);
+    line-height:1;
+  }
+  .brand p{
+    margin:2px 0 0;
+    font-size:12px;
+    color:#9FC6D6;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+  }
+
+  .round-tag{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:999px;
+    padding:6px 16px;
+    font-size:13px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:#CFE7EF;
+    align-self:center;
+  }
+  .round-tag strong{
+    color:var(--optic-yellow);
+    font-family:'Big Shoulders Display',sans-serif;
+    font-size:16px;
+    margin-left:4px;
+  }
+
+  .timer-block{
+    text-align:right;
+    min-width:180px;
+  }
+  .timer-display{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:clamp(34px,5vw,46px);
+    font-weight:600;
+    color:var(--optic-yellow);
+    text-shadow:0 0 18px rgba(220,235,63,0.45);
+    line-height:1;
+  }
+  .timer-display.timer-alarm{
+    color:var(--paddle-orange);
+    text-shadow:0 0 18px rgba(242,102,30,0.55);
+    animation:pulseAlarm 0.7s infinite;
+  }
+  @keyframes pulseAlarm{
+    0%,100%{ opacity:1; }
+    50%{ opacity:0.35; }
+  }
+  .timer-controls{
+    display:flex;
+    gap:6px;
+    justify-content:flex-end;
+    margin-top:8px;
+    flex-wrap:wrap;
+  }
+  .timer-controls input{
+    width:52px;
+    text-align:center;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.22);
+    color:var(--line-white);
+    border-radius:8px;
+    padding:6px 4px;
+    font-size:13px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    padding:9px 16px;
+    border:none;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.01em;
+    transition:transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+    white-space:nowrap;
+  }
+  .btn:active{ transform:translateY(1px) scale(0.98); }
+  .btn:disabled{ opacity:0.4; cursor:not-allowed; pointer-events:none; }
+
+  .btn-primary{ background:var(--optic-yellow); color:var(--ink); }
+  .btn-primary:hover{ background:var(--optic-yellow-deep); }
+
+  .btn-accent{ background:var(--paddle-orange); color:var(--line-white); }
+  .btn-accent:hover{ background:var(--paddle-orange-deep); }
+
+  .btn-ghost{
+    background:transparent;
+    color:var(--court-blue-deep);
+    border:1.5px solid var(--hairline);
+  }
+  .btn-ghost:hover{ border-color:var(--court-blue); background:#EEF6F8; }
+
+  .btn-ghost-dark{
+    background:rgba(255,255,255,0.06);
+    color:var(--line-white);
+    border:1.5px solid rgba(255,255,255,0.25);
+  }
+  .btn-ghost-dark:hover{ background:rgba(255,255,255,0.14); }
+
+  .btn-danger-text{
+    background:transparent;
+    color:var(--paddle-orange-deep);
+    border:1.5px solid transparent;
+    padding:9px 10px;
+  }
+  .btn-danger-text:hover{ background:#FDECE3; }
+
+  .btn-sm{ padding:6px 10px; font-size:12px; border-radius:7px; }
+  .btn-icon{
+    width:30px;height:30px;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    border-radius:8px;
+  }
+
+  /* ---------- Announcement (mic) button ---------- */
+  .mic-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .mic-btn .mic-ico{ width:18px; height:18px; flex-shrink:0; }
+  .mic-btn .mic-slash{ opacity:1; transition:opacity 0.15s ease; }
+  .mic-btn.mic-on .mic-slash{ opacity:0; }
+  .mic-btn.mic-on{
+    background:var(--paddle-orange);
+    color:var(--line-white);
+    border-color:var(--paddle-orange);
+  }
+  .mic-btn.mic-on:hover{ background:var(--paddle-orange-deep); border-color:var(--paddle-orange-deep); }
+  .mic-live-dot{
+    display:none;
+    width:9px;height:9px;border-radius:50%;
+    background:var(--line-white);
+    animation:micPulse 1.1s ease-out infinite;
+  }
+  @keyframes micPulse{
+    0%{ box-shadow:0 0 0 0 rgba(255,255,255,0.7); }
+    70%{ box-shadow:0 0 0 8px rgba(255,255,255,0); }
+    100%{ box-shadow:0 0 0 0 rgba(255,255,255,0); }
+  }
+  /* Draws attention to the button once the round timer hits zero */
+  .mic-btn.mic-attn{ animation:micAttn 0.95s ease-in-out infinite; }
+  @keyframes micAttn{
+    0%,100%{ box-shadow:0 0 0 0 rgba(242,102,30,0.55); }
+    50%{ box-shadow:0 0 0 7px rgba(242,102,30,0); }
+  }
+  .mic-vol{
+    display:none;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .mic-vol.show{ display:inline-flex; }
+  .mic-vol input[type="range"]{ width:96px; accent-color:var(--paddle-orange); }
+
+  /* ---------- Control strip ---------- */
+  .control-strip{
+    background:var(--line-white);
+    border-bottom:1px solid var(--hairline);
+    padding:12px 24px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .control-strip .field-label{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-right:2px;
+  }
+  .control-strip input[type="number"]{
+    width:56px;
+    padding:8px;
+    border:1.5px solid var(--hairline);
+    border-radius:8px;
+    font-size:13px;
+    text-align:center;
+  }
+  .control-strip .spacer{ flex:1; }
+  .toggle-field{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    user-select:none;
+  }
+  .toggle-field input{ accent-color:var(--court-blue); width:15px; height:15px; }
+
+  .court-type-settings{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 10px;
+    padding:10px 12px;
+    margin-bottom:14px;
+    background:var(--kitchen-white);
+    border:1.5px solid var(--hairline);
+    border-radius:10px;
+  }
+  .court-type-row{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .court-type-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .court-type-row select{
+    padding:5px 7px;
+    border:1.5px solid var(--hairline);
+    border-radius:7px;
+    font-size:12px;
+    background:var(--line-white);
+    color:var(--ink);
+  }
+
+  .queued-dot{
+    display:inline-block;
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--paddle-orange);
+    margin-left:6px;
+    vertical-align:middle;
+  }
+
+  /* ---------- Steps strip ---------- */
+  .steps-strip{
+    display:flex;
+    gap:18px;
+    padding:12px 24px;
+    background:#EEF6F8;
+    border-bottom:1px solid var(--hairline);
+    flex-wrap:wrap;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .steps-strip .step{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .steps-strip .step-num{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:800;
+    font-size:14px;
+    color:var(--court-blue-deep);
+    background:var(--line-white);
+    border:1.5px solid var(--hairline);
+    border-radius:50%;
+    width:22px;height:22px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid;
+    grid-template-columns:0.85fr 1.4fr 1fr;
+    gap:20px;
+    padding:20px 24px 40px;
+    align-items:start;
+  }
+  @media (max-width:980px){
+    .layout{ grid-template-columns:1fr; }
+  }
+
+  .panel{
+    background:var(--line-white);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px;
+  }
+  .panel-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:4px;
+  }
+  .panel-header h2{ font-size:19px; }
+  .roster-count{
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink-soft);
+    background:var(--kitchen-white);
+    padding:3px 10px;
+    border-radius:999px;
+  }
+  .panel-sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:2px 0 14px;
+  }
+
+  /* ---------- Roster ---------- */
+  .add-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:12px;
+  }
+  .add-row input[type="text"]{
+    flex:1;
+    padding:9px 10px;
+    border:1.5px solid var(--hairline);
+    border-radius:8px;
+    font-size:13.5px;
+  }
+  .gender-picker{ display:inline-flex; gap:5px; }
+  .gender-pick-btn{
+    width:38px; height:38px;
+    border-radius:8px;
+    border:1.5px solid var(--hairline);
+    background:var(--line-white);
+    color:var(--ink-soft);
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:800;
+    font-size:16px;
+    cursor:pointer;
+    transition:background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .gender-pick-btn:hover{ border-color:var(--court-blue); }
+  .gender-pick-btn.gender-pick-M.active{ background:var(--court-blue-soft); border-color:var(--court-blue-soft); color:var(--line-white); }
+  .gender-pick-btn.gender-pick-F.active{ background:var(--paddle-orange); border-color:var(--paddle-orange); color:var(--line-white); }
+  .gender-chip{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.03em;
+    padding:2px 6px;
+    border-radius:999px;
+    color:var(--line-white);
+    margin-left:2px;
+  }
+  .gender-chip.gender-M{ background:var(--court-blue-soft); }
+  .gender-chip.gender-F{ background:var(--paddle-orange); }
+  .player-list{ display:flex; flex-direction:column; gap:2px; }
+  .player-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:9px 4px;
+    border-bottom:1px solid #EDF2F3;
+    font-size:14px;
+    gap:8px;
+  }
+  .player-row:last-child{ border-bottom:none; }
+  .player-row.is-retired{ opacity:0.5; }
+  .player-row.is-retired .player-name{ text-decoration:line-through; }
+  .player-name{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .player-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--court-blue-soft);
+    flex-shrink:0;
+  }
+  .player-row .row-actions{ display:flex; align-items:center; gap:5px; flex-shrink:0; }
+
+  .retire-toggle{
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    padding:4px 9px;
+    border-radius:999px;
+    border:1.5px solid var(--hairline);
+    background:var(--line-white);
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .retire-toggle:hover{ border-color:var(--paddle-orange); }
+  .retire-toggle.active{ background:var(--paddle-orange); border-color:var(--paddle-orange); color:var(--line-white); }
+
+  .retired-tag{
+    font-size:10px;
+    color:var(--ink-soft);
+    font-weight:600;
+    margin-left:5px;
+  }
+
+  .empty-note{
+    color:var(--ink-soft);
+    font-size:13px;
+    padding:14px 8px;
+    text-align:center;
+    border:1.5px dashed var(--hairline);
+    border-radius:10px;
+  }
+
+  /* ---------- Courts ---------- */
+  .courts-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+    gap:14px;
+  }
+
+  .court-card{
+    position:relative;
+    border-radius:12px;
+    overflow:hidden;
+    border:3px solid var(--line-white);
+    box-shadow:var(--shadow), 0 0 0 1px var(--hairline);
+    background:var(--court-blue);
+  }
+  .court-badge{
+    position:absolute;
+    top:8px; left:8px;
+    background:rgba(10,61,82,0.55);
+    color:var(--line-white);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:3px 8px;
+    border-radius:6px;
+    letter-spacing:0.04em;
+    z-index:2;
+  }
+  .court-edit-btn{
+    position:absolute;
+    top:6px; right:6px;
+    z-index:2;
+    background:rgba(255,255,255,0.85);
+    border:none;
+    width:26px;height:26px;
+    border-radius:7px;
+    cursor:pointer;
+    font-size:13px;
+    color:var(--court-blue-deep);
+  }
+  .court-edit-btn:hover{ background:var(--line-white); }
+
+  .court-zone{
+    position:relative;
+    padding:34px 12px 14px;
+    min-height:96px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    gap:8px;
+  }
+  .zone-a{ background:linear-gradient(180deg,var(--court-blue),var(--court-blue-soft)); }
+  .zone-b{ background:linear-gradient(0deg,var(--court-blue),var(--court-blue-soft)); }
+
+  .kitchen-line{
+    position:absolute;
+    left:12px; right:12px;
+    height:0;
+    border-top:2px dashed rgba(255,255,255,0.4);
+  }
+  .zone-a .kitchen-line{ top:14px; }
+  .zone-b .kitchen-line{ bottom:14px; }
+
+  .zone-team{
+    color:var(--line-white);
+    font-size:14.5px;
+    font-weight:600;
+    line-height:1.3;
+  }
+  .zone-team.is-empty{
+    color:rgba(255,255,255,0.65);
+    font-weight:400;
+    font-style:italic;
+    font-size:13px;
+  }
+
+  .net-line{
+    position:relative;
+    height:14px;
+    background:repeating-linear-gradient(90deg,var(--line-white) 0 8px,transparent 8px 14px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .net-line span{
+    position:absolute;
+    background:var(--court-blue-deep);
+    color:var(--line-white);
+    font-size:9px;
+    letter-spacing:0.12em;
+    padding:1px 7px;
+    border-radius:999px;
+  }
+
+  .zone-win-btn{
+    align-self:flex-start;
+    background:var(--optic-yellow);
+    color:var(--ink);
+    border:none;
+    border-radius:8px;
+    padding:7px 12px;
+    font-size:12.5px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .zone-win-btn:hover{ background:var(--optic-yellow-deep); }
+
+  .zone-winner-tag{
+    align-self:flex-start;
+    background:var(--line-white);
+    color:var(--court-blue-deep);
+    font-size:11.5px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:999px;
+    letter-spacing:0.03em;
+  }
+  .court-zone.is-winner{ box-shadow:inset 0 0 0 3px var(--optic-yellow); }
+  .court-zone.is-loser{ opacity:0.72; }
+
+  .court-card.showcase-card{
+    box-shadow:var(--shadow), 0 0 0 2px var(--optic-yellow);
+  }
+  .showcase-badge{
+    position:absolute;
+    top:8px; left:8px;
+    background:var(--optic-yellow);
+    color:var(--ink);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    font-weight:600;
+    padding:3px 8px;
+    border-radius:6px;
+    letter-spacing:0.03em;
+    z-index:2;
+  }
+
+  .court-not-ready{
+    grid-column:1/-1;
+    text-align:center;
+    padding:28px 10px;
+    color:var(--ink-soft);
+    font-size:13px;
+    background:var(--kitchen-white);
+    border-radius:10px;
+    border:1.5px dashed var(--hairline);
+  }
+
+  /* ---------- Side panel ---------- */
+  .side-section + .side-section{ margin-top:22px; }
+  .next-up-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .next-up-chip{
+    background:#EEF6F8;
+    color:var(--court-blue-deep);
+    font-size:12.5px;
+    padding:5px 10px;
+    border-radius:999px;
+    font-weight:600;
+  }
+
+  .last-round-row{
+    font-size:12.5px;
+    padding:8px 0;
+    border-bottom:1px solid #EDF2F3;
+  }
+  .last-round-row:last-child{ border-bottom:none; }
+  .last-round-court{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    display:block;
+    margin-bottom:2px;
+  }
+  .last-round-names .vs{ color:var(--ink-soft); font-weight:600; margin:0 3px; }
+  .last-round-names strong{ color:var(--court-blue-deep); }
+
+  table.standings-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+    font-size:13px;
+  }
+  .standings-table th{
+    text-align:left;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding:0 6px 8px;
+    border-bottom:2px solid var(--hairline);
+  }
+  .standings-table td{
+    padding:9px 6px;
+    border-bottom:1px solid #EDF2F3;
+  }
+  .standings-table td.num, .standings-table th.num{ text-align:center; font-family:'IBM Plex Mono',monospace; }
+  .rank-cell{ display:flex; align-items:center; gap:6px; font-weight:600; }
+  .rank-medal{ font-size:14px; }
+
+  footer{
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-soft);
+    padding:6px 0 28px;
+  }
+
+  /* ---------- Modals ---------- */
+  .modal-backdrop{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(10,30,40,0.45);
+    z-index:998;
+  }
+  .modal{
+    display:none;
+    position:fixed;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    background:var(--line-white);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-lg);
+    padding:22px;
+    z-index:999;
+    width:300px;
+    max-height:85vh;
+    overflow-y:auto;
+  }
+  .modal.modal-wide{ width:360px; }
+  .modal h3{ font-size:18px; margin-bottom:4px; }
+  .modal label{
+    display:block;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:10px 0 4px;
+  }
+  .modal select{
+    width:100%;
+    padding:8px;
+    border-radius:8px;
+    border:1.5px solid var(--hairline);
+    font-size:13.5px;
+  }
+  .modal-court-block + .modal-court-block{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1.5px dashed var(--hairline);
+  }
+  .modal-court-title{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:800;
+    font-size:15px;
+    color:var(--court-blue-deep);
+  }
+  .modal-actions{
+    display:flex;
+    gap:8px;
+    margin-top:16px;
+  }
+  .modal-actions .btn{ flex:1; }
+
+  @media print{
+    body *{ visibility:hidden; }
+    #standingsCard, #standingsCard *{ visibility:visible; }
+    #standingsCard{ position:absolute; left:0; top:0; width:100%; box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scoreboard">
+  <div class="scoreboard-top">
+    <div class="brand">
+      <div class="brand-ball"></div>
+      <div>
+        <h1>Pickle Fun Matchups</h1>
+        <p>Open-play round manager</p>
+      </div>
+    </div>
+    <div class="round-tag">Round <strong id="roundDisplay">1</strong></div>
+    <div class="timer-block">
+      <div class="timer-display" id="timerDisplay">15:00</div>
+      <div class="timer-controls">
+        <input type="number" id="timerMinutes" value="15" min="1" aria-label="Round length in minutes">
+        <button class="btn btn-ghost-dark btn-sm" onclick="startTimer()">Start</button>
+        <button class="btn btn-ghost-dark btn-sm" onclick="pauseTimer()">Pause</button>
+        <button class="btn btn-ghost-dark btn-sm" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="control-strip">
+  <span class="field-label">Courts in play</span>
+  <input type="number" id="courtCount" value="1" min="1">
+  <button class="btn btn-ghost" onclick="setCourts()">Set courts</button>
+  <button class="btn btn-accent" id="nextRoundBtn" onclick="nextRound()" disabled>Next round</button>
+  <button class="btn btn-ghost" onclick="openSpecialMatchModal()">🎯 Special match<span id="specialQueuedDot" class="queued-dot" style="display:none;"></span></button>
+  <button class="btn btn-ghost mic-btn" id="micBtn" onclick="toggleAnnouncement()" aria-pressed="false" title="Turn the microphone on to announce over a connected (Bluetooth) speaker">
+    <svg class="mic-ico" id="micIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+      <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+      <line x1="12" y1="18" x2="12" y2="22"></line>
+      <line x1="8" y1="22" x2="16" y2="22"></line>
+      <line class="mic-slash" id="micSlash" x1="3" y1="3" x2="21" y2="21"></line>
+    </svg>
+    <span id="micBtnLabel">Announcement</span>
+    <span class="mic-live-dot" id="micLiveDot"></span>
+  </button>
+  <span class="mic-vol" id="micVol">
+    <span aria-hidden="true">🔊</span>
+    <input type="range" id="micVolSlider" min="0" max="3" step="0.1" value="1.3" oninput="setMicVolume(this.value)" aria-label="Announcement volume">
+  </span>
+  <div class="spacer"></div>
+  <button class="btn btn-danger-text" onclick="resetAll()">Reset everything</button>
+</div>
+
+<div class="steps-strip">
+  <div class="step"><span class="step-num">1</span>Set your court count</div>
+  <div class="step"><span class="step-num">2</span>Add players, then set each court's match type below</div>
+  <div class="step"><span class="step-num">3</span>Click Next round to start play</div>
+  <div class="step"><span class="step-num">4</span>Select every court's winner, then click Next round again</div>
+</div>
+
+<main class="layout">
+
+  <section class="panel">
+    <div class="panel-header"><h2>Roster</h2><span class="roster-count" id="rosterCount">0 players</span></div>
+    <p class="panel-sub">Add everyone playing today.</p>
+    <div class="add-row">
+      <input type="text" id="playerInput" placeholder="Player name" aria-label="Player name">
+      <div class="gender-picker" role="group" aria-label="Gender">
+        <button type="button" class="gender-pick-btn gender-pick-M" data-gender="M" onclick="pickGender('M')">M</button>
+        <button type="button" class="gender-pick-btn gender-pick-F" data-gender="F" onclick="pickGender('F')">F</button>
+      </div>
+      <button class="btn btn-primary" onclick="addPlayer()">Add</button>
+    </div>
+    <p class="panel-sub" style="margin:-6px 0 12px;">Gender is required so Male, Female, and Mixed doubles pairing all work correctly. Toggle a player Retired if they're out for the day; they'll stay in the roster and standings but sit out of rotation.</p>
+    <div id="playerList" class="player-list"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2>Courts</h2></div>
+    <p class="panel-sub">Choose each court's match type, then tap a team's button once they've won their game.</p>
+    <div id="courtTypeSettings" class="court-type-settings"></div>
+    <div id="courts" class="courts-grid"></div>
+  </section>
+
+  <aside>
+    <section class="panel side-section">
+      <div class="panel-header"><h2>Next up</h2></div>
+      <p class="panel-sub">Players waiting for an open court.</p>
+      <div id="waitingList" class="next-up-list"></div>
+    </section>
+
+    <section class="panel side-section">
+      <div class="panel-header"><h2>Last round</h2></div>
+      <p class="panel-sub">Who just played, for reference.</p>
+      <div id="lastRoundList"></div>
+    </section>
+
+    <section class="panel side-section" id="standingsCard">
+      <div class="panel-header">
+        <h2>Standings</h2>
+        <button class="btn btn-ghost btn-sm" onclick="window.print()">Print</button>
+      </div>
+      <table class="standings-table">
+        <thead>
+          <tr><th>Player</th><th class="num">W</th><th class="num">L</th><th class="num">Games</th></tr>
+        </thead>
+        <tbody id="standingsBody"></tbody>
+      </table>
+    </section>
+  </aside>
+
+</main>
+
+<footer>Pickle Fun Matchups — balanced play for everyone.</footer>
+
+<div class="modal-backdrop" id="modalBackdrop"></div>
+
+<div class="modal" id="winConfirm">
+  <h3 id="confirmText">Confirm winner?</h3>
+  <div class="modal-actions">
+    <button class="btn btn-primary" onclick="confirmWin(true)">Yes, confirm</button>
+    <button class="btn btn-ghost" onclick="confirmWin(false)">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="editPopup">
+  <h3>Edit matchup</h3>
+  <label for="editA1">Team A — player 1</label><select id="editA1"></select>
+  <label for="editA2">Team A — player 2</label><select id="editA2"></select>
+  <label for="editB1">Team B — player 1</label><select id="editB1"></select>
+  <label for="editB2">Team B — player 2</label><select id="editB2"></select>
+  <div class="modal-actions">
+    <button class="btn btn-primary" onclick="saveEdit()">Save</button>
+    <button class="btn btn-ghost" onclick="closeEdit()">Cancel</button>
+  </div>
+</div>
+
+<div class="modal modal-wide" id="specialModal">
+  <h3 id="specialModalTitle">Create special matchup</h3>
+  <p class="panel-sub" style="margin:2px 0 4px;">Pick who plays where. Saved for the next round only — any court beyond these still rotates normally.</p>
+
+  <div class="modal-court-block" id="specialCourt1Fields">
+    <div class="modal-court-title">Court 1</div>
+    <label for="spC1A1">Team A — player 1</label><select id="spC1A1"></select>
+    <label for="spC1A2">Team A — player 2</label><select id="spC1A2"></select>
+    <label for="spC1B1">Team B — player 1</label><select id="spC1B1"></select>
+    <label for="spC1B2">Team B — player 2</label><select id="spC1B2"></select>
+  </div>
+
+  <div class="modal-court-block" id="specialCourt2Fields">
+    <div class="modal-court-title">Court 2 <span style="font-weight:400; font-size:11px; color:var(--ink-soft);">(optional)</span></div>
+    <label for="spC2A1">Team A — player 1</label><select id="spC2A1"></select>
+    <label for="spC2A2">Team A — player 2</label><select id="spC2A2"></select>
+    <label for="spC2B1">Team B — player 1</label><select id="spC2B1"></select>
+    <label for="spC2B2">Team B — player 2</label><select id="spC2B2"></select>
+  </div>
+
+  <div class="modal-court-block" id="specialCourt3Fields">
+    <div class="modal-court-title">Court 3 <span style="font-weight:400; font-size:11px; color:var(--ink-soft);">(optional)</span></div>
+    <label for="spC3A1">Team A — player 1</label><select id="spC3A1"></select>
+    <label for="spC3A2">Team A — player 2</label><select id="spC3A2"></select>
+    <label for="spC3B1">Team B — player 1</label><select id="spC3B1"></select>
+    <label for="spC3B2">Team B — player 2</label><select id="spC3B2"></select>
+  </div>
+
+  <div class="modal-actions">
+    <button class="btn btn-primary" onclick="saveSpecialMatchup()">Save for next round</button>
+    <button class="btn btn-ghost" onclick="closeSpecialModal()">Cancel</button>
+  </div>
+  <div class="modal-actions" id="specialClearRow" style="display:none; margin-top:8px;">
+    <button class="btn btn-danger-text" style="flex:1; text-align:center;" onclick="clearSpecialMatchup()">Clear queued match</button>
+  </div>
+</div>
+
+<script>
+let players = [];
+let courts = [];
+let roundNumber = 0;
+let roundStarted = false;
+let editCourtIndex = null;
+
+let pendingCourt = null;
+let pendingWinner = null;
+let pendingSpecialMatchup = null;
+let lastRoundSummary = [];
+let playedLastRoundNames = new Set();
+
+let timer;
+let timeLeft = 15 * 60;
+
+/* ---------- Autosave ---------- */
+/* Everything except the round timer itself is persisted to this browser's
+   local storage so a refresh, an accidental swipe-away, or iOS reloading
+   the tab in the background doesn't wipe the roster and scores. */
+const AUTOSAVE_KEY = 'pfm_session_v1';
+
+function serializeState() {
+  return {
+    players: players.map(p => ({
+      name: p.name, gender: p.gender, wins: p.wins, losses: p.losses,
+      games: p.games, lastCourt: p.lastCourt, partners: p.partners,
+      opponents: p.opponents, retired: p.retired
+    })),
+    courts: courts.map(c => ({
+      id: c.id, matchType: c.matchType, isSpecial: c.isSpecial, winner: c.winner,
+      teamA: c.teamA.map(p => p.name), teamB: c.teamB.map(p => p.name)
+    })),
+    roundNumber, roundStarted,
+    pendingSpecialMatchup: pendingSpecialMatchup ? {
+      court1: pendingSpecialMatchup.court1 ? { teamA: pendingSpecialMatchup.court1.teamA.map(p=>p.name), teamB: pendingSpecialMatchup.court1.teamB.map(p=>p.name) } : null,
+      court2: pendingSpecialMatchup.court2 ? { teamA: pendingSpecialMatchup.court2.teamA.map(p=>p.name), teamB: pendingSpecialMatchup.court2.teamB.map(p=>p.name) } : null,
+      court3: pendingSpecialMatchup.court3 ? { teamA: pendingSpecialMatchup.court3.teamA.map(p=>p.name), teamB: pendingSpecialMatchup.court3.teamB.map(p=>p.name) } : null,
+    } : null,
+    lastRoundSummary
+  };
+}
+
+function autosave() {
+  try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(serializeState())); } catch (e) { /* storage unavailable — fail quietly */ }
+}
+
+function restoreState() {
+  let raw;
+  try { raw = localStorage.getItem(AUTOSAVE_KEY); } catch (e) { return false; }
+  if (!raw) return false;
+
+  let saved;
+  try { saved = JSON.parse(raw); } catch (e) { return false; }
+  if (!saved || !Array.isArray(saved.players)) return false;
+
+  players = saved.players.map(p => ({
+    name: p.name, gender: p.gender, wins: p.wins || 0, losses: p.losses || 0,
+    games: p.games || 0, lastCourt: p.lastCourt || null,
+    partners: p.partners || {}, opponents: p.opponents || {}, retired: !!p.retired
+  }));
+
+  const byName = name => players.find(p => p.name === name);
+  const hydrateMatchup = m => m ? { teamA: m.teamA.map(byName).filter(Boolean), teamB: m.teamB.map(byName).filter(Boolean) } : null;
+
+  courts = (saved.courts || []).map(c => ({
+    id: c.id, matchType: c.matchType || 'mixed', isSpecial: !!c.isSpecial, winner: c.winner || null,
+    teamA: (c.teamA || []).map(byName).filter(Boolean),
+    teamB: (c.teamB || []).map(byName).filter(Boolean)
+  }));
+
+  roundNumber = saved.roundNumber || 0;
+  roundStarted = !!saved.roundStarted;
+  lastRoundSummary = saved.lastRoundSummary || [];
+  playedLastRoundNames = new Set();
+
+  pendingSpecialMatchup = saved.pendingSpecialMatchup ? {
+    court1: hydrateMatchup(saved.pendingSpecialMatchup.court1),
+    court2: hydrateMatchup(saved.pendingSpecialMatchup.court2),
+    court3: hydrateMatchup(saved.pendingSpecialMatchup.court3),
+  } : null;
+
+  return true;
+}
+
+function showModal(id){
+  document.getElementById('modalBackdrop').style.display = 'block';
+  document.getElementById(id).style.display = 'block';
+}
+function hideModal(id){
+  document.getElementById('modalBackdrop').style.display = 'none';
+  document.getElementById(id).style.display = 'none';
+}
+
+/* Add Player with late-player rule */
+let selectedGender = '';
+function pickGender(g) {
+  selectedGender = selectedGender === g ? '' : g;
+  document.querySelectorAll('.gender-pick-btn').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.gender === selectedGender);
+  });
+}
+
+function addPlayer() {
+  const input = document.getElementById("playerInput");
+  const name = input.value.trim();
+  if (!name) return;
+  if (!selectedGender) { alert("Tap M or F before adding this player."); return; }
+  const gender = selectedGender;
+
+  let highestGames = 0;
+  players.forEach(p => { if (p.games > highestGames) highestGames = p.games; });
+  const lateGames = highestGames > 0 ? highestGames - 1 : 0;
+
+  players.push({ name, gender, wins: 0, losses: 0, games: lateGames, lastCourt: null, partners: {}, opponents: {}, retired: false });
+
+  input.value = "";
+  selectedGender = '';
+  document.querySelectorAll('.gender-pick-btn').forEach(btn=>btn.classList.remove('active'));
+  input.focus();
+  renderPlayers();
+  renderStandings();
+  updateWaitingList();
+  autosave();
+}
+
+document.getElementById("playerInput").addEventListener("keydown", function(e){
+  if (e.key === "Enter") addPlayer();
+});
+
+function renderPlayers() {
+  document.getElementById('rosterCount').innerText =
+    players.length === 1 ? '1 player' : `${players.length} players`;
+
+  const list = document.getElementById("playerList");
+  if (!players.length) {
+    list.innerHTML = `<div class="empty-note">No players yet. Add your first player above to fill the roster.</div>`;
+    return;
+  }
+  list.innerHTML = players.map((p,i)=>`
+    <div class="player-row ${p.retired ? 'is-retired' : ''}">
+      <span class="player-name"><span class="player-dot"></span>${p.name}${p.gender ? `<span class="gender-chip gender-${p.gender}">${p.gender}</span>` : ''}</span>
+      <span class="row-actions">
+        <button class="retire-toggle ${p.retired ? 'active' : ''}" title="${p.retired ? 'Mark active again' : 'Mark retired for today'}" onclick="toggleRetired(${i})">${p.retired ? 'Retired' : 'Active'}</button>
+        <button class="btn btn-ghost btn-icon" title="Edit name" onclick="editPlayer(${i})">✎</button>
+        <button class="btn btn-danger-text btn-icon" title="Remove player" onclick="removePlayer(${i})">✕</button>
+      </span>
+    </div>
+  `).join("");
+}
+
+function toggleRetired(i) {
+  players[i].retired = !players[i].retired;
+  renderPlayers();
+  updateWaitingList();
+  autosave();
+}
+
+function editPlayer(i) {
+  const newName = prompt("Edit player name:", players[i].name);
+  if (newName && newName.trim() !== "") players[i].name = newName.trim();
+  renderPlayers(); renderStandings(); updateWaitingList(); renderCourts();
+  autosave();
+}
+
+function removePlayer(i) {
+  players.splice(i,1);
+  renderPlayers(); renderStandings(); updateWaitingList();
+  autosave();
+}
+
+function setCourts() {
+  const count = parseInt(document.getElementById("courtCount").value) || 1;
+  courts = Array.from({length:count}, (_,i)=>({ id:i+1, teamA:[], teamB:[], winner:null, isSpecial:false, matchType:'mixed' }));
+  roundStarted = false;
+  roundNumber = 0;
+  document.getElementById("roundDisplay").innerText = "1";
+  renderCourts();
+  renderCourtTypeSettings();
+  updateWaitingList();
+  renderLastRound();
+  updateNextRoundButton();
+  autosave();
+}
+
+function renderCourtTypeSettings() {
+  const el = document.getElementById('courtTypeSettings');
+  if (!courts.length) {
+    el.innerHTML = `<span class="panel-sub" style="margin:0;">Set your number of courts to choose each court's match type.</span>`;
+    return;
+  }
+  el.innerHTML = courts.map((c,i)=>`
+    <div class="court-type-row">
+      <span class="court-type-label">Court ${c.id}</span>
+      <select onchange="setCourtMatchType(${i}, this.value)">
+        <option value="mixed" ${c.matchType==='mixed'?'selected':''}>Mixed doubles</option>
+        <option value="M" ${c.matchType==='M'?'selected':''}>Male</option>
+        <option value="F" ${c.matchType==='F'?'selected':''}>Female</option>
+        <option value="random" ${c.matchType==='random'?'selected':''}>Random</option>
+      </select>
+    </div>
+  `).join('');
+}
+
+function setCourtMatchType(i, type) {
+  courts[i].matchType = type;
+  autosave();
+}
+
+/* Round 1 has no history to go on, so who plays first is pure luck of the
+   draw. From round 2 on, priority goes: (1) anyone who sat out last round
+   gets first claim on a court, (2) then fewest games played overall,
+   (3) a pure coin flip for anyone still tied — no win/loss involved, so
+   performance never influences who gets to play more. */
+function priorityCompare(a, b) {
+  if (roundNumber === 1) return Math.random() - 0.5;
+
+  const aWaited = playedLastRoundNames.has(a.name) ? 1 : 0;
+  const bWaited = playedLastRoundNames.has(b.name) ? 1 : 0;
+  if (aWaited !== bWaited) return aWaited - bWaited;
+
+  if (a.games !== b.games) return a.games - b.games;
+  return Math.random() - 0.5;
+}
+
+/* How many times these two teams would repeat a partner or opponent
+   pairing. Repeat partners count double a repeat opponent, since sitting
+   out with the same partner again is usually the less welcome repeat. */
+function conflictScore(teamA, teamB) {
+  const partnerRepeats =
+    (teamA[0].partners[teamA[1].name] || 0) +
+    (teamB[0].partners[teamB[1].name] || 0);
+  let opponentRepeats = 0;
+  teamA.forEach(a => teamB.forEach(b => { opponentRepeats += (a.opponents[b.name] || 0); }));
+  return partnerRepeats * 2 + opponentRepeats;
+}
+
+function combinationIndexes(n, k) {
+  const result = [];
+  const combo = [];
+  (function backtrack(start) {
+    if (combo.length === k) { result.push([...combo]); return; }
+    for (let i = start; i < n; i++) { combo.push(i); backtrack(i + 1); combo.pop(); }
+  })(0);
+  return result;
+}
+
+function sumWins(team) { return team[0].wins + team[1].wins; }
+
+/* Out of a small window of next-in-line players, pick the group of 4 and
+   team split that balances fairness order (players earlier in the
+   waiting-list/priority queue are preferred) against avoiding repeat
+   partners/opponents. When balanceSkill is true, it also nudges toward
+   whichever split keeps total wins closest between the two teams — used
+   only for the Random match type, everywhere else stays skill-blind. A
+   random factor keeps ties from always resolving the same way. */
+function pickBestGroup(window, balanceSkill) {
+  let best = null;
+  combinationIndexes(window.length, 4).forEach(comboIdx => {
+    const group = comboIdx.map(i => window[i]);
+    const priorityPenalty = comboIdx.reduce((sum, i) => sum + i, 0);
+    const splits = [
+      { teamA: [group[0], group[1]], teamB: [group[2], group[3]] },
+      { teamA: [group[0], group[2]], teamB: [group[1], group[3]] },
+      { teamA: [group[0], group[3]], teamB: [group[1], group[2]] },
+    ];
+    splits.forEach(split => {
+      const conflict = conflictScore(split.teamA, split.teamB);
+      let cost = conflict * 40 + priorityPenalty + Math.random();
+      if (balanceSkill) {
+        const skillImbalance = Math.abs(sumWins(split.teamA) - sumWins(split.teamB));
+        cost += skillImbalance * 6;
+      }
+      if (!best || cost < best.cost) best = { cost, group, teamA: split.teamA, teamB: split.teamB };
+    });
+  });
+  return best;
+}
+
+function recordPairHistory(p1, p2, type) {
+  p1[type][p2.name] = (p1[type][p2.name] || 0) + 1;
+  p2[type][p1.name] = (p2[type][p1.name] || 0) + 1;
+}
+
+function recordMatchupHistory(teamA, teamB) {
+  recordPairHistory(teamA[0], teamA[1], 'partners');
+  recordPairHistory(teamB[0], teamB[1], 'partners');
+  teamA.forEach(a => teamB.forEach(b => recordPairHistory(a, b, 'opponents')));
+}
+
+function buildTeamsFromPool(sourcePlayers, neededTeams, balanceSkill) {
+  let pool = [...sourcePlayers];
+  pool.sort(priorityCompare);
+
+  const teams = [];
+  while (pool.length >= 4 && teams.length < neededTeams) {
+    const window = pool.slice(0, Math.min(pool.length, 8));
+    const picked = pickBestGroup(window, balanceSkill);
+
+    picked.group.forEach(p => pool.splice(pool.indexOf(p), 1));
+    teams.push({ teamA: picked.teamA, teamB: picked.teamB });
+    recordMatchupHistory(picked.teamA, picked.teamB);
+  }
+  return teams;
+}
+
+/* Each court now carries its own matchType ('mixed' | 'M' | 'F'), set via
+   the per-court settings panel. 'mixed' pairs opposite-gender partners on
+   every team (real mixed doubles); 'M'/'F' restrict to that gender only. */
+
+/* Mixed doubles: each team must have one male and one female. Advances
+   through the male queue and female queue in lockstep (both still ordered
+   by waiting-list/fairness priority), and for each foursome picks whichever
+   of the two valid boy/girl splits avoids repeats best — no skill/win-loss
+   balancing, so ties are broken randomly rather than by record. */
+function pickBestMixedGroup(mWindow, fWindow) {
+  let best = null;
+  combinationIndexes(mWindow.length, 2).forEach(mIdx => {
+    const males = mIdx.map(i => mWindow[i]);
+    const mPenalty = mIdx.reduce((s,i)=>s+i,0);
+    combinationIndexes(fWindow.length, 2).forEach(fIdx => {
+      const females = fIdx.map(i => fWindow[i]);
+      const priorityPenalty = mPenalty + fIdx.reduce((s,i)=>s+i,0);
+      const splits = [
+        { teamA:[males[0],females[0]], teamB:[males[1],females[1]] },
+        { teamA:[males[0],females[1]], teamB:[males[1],females[0]] },
+      ];
+      splits.forEach(split => {
+        const conflict = conflictScore(split.teamA, split.teamB);
+        const cost = conflict * 40 + priorityPenalty + Math.random();
+        if (!best || cost < best.cost) best = { cost, males, females, teamA: split.teamA, teamB: split.teamB };
+      });
+    });
+  });
+  return best;
+}
+
+function buildMixedDoublesTeams(pool, neededTeams) {
+  let malePool = pool.filter(p => p.gender === 'M').sort(priorityCompare);
+  let femalePool = pool.filter(p => p.gender === 'F').sort(priorityCompare);
+
+  const teams = [];
+  while (malePool.length >= 2 && femalePool.length >= 2 && teams.length < neededTeams) {
+    const mWindow = malePool.slice(0, Math.min(malePool.length, 6));
+    const fWindow = femalePool.slice(0, Math.min(femalePool.length, 6));
+    const picked = pickBestMixedGroup(mWindow, fWindow);
+
+    picked.males.forEach(p => malePool.splice(malePool.indexOf(p), 1));
+    picked.females.forEach(p => femalePool.splice(femalePool.indexOf(p), 1));
+    teams.push({ teamA: picked.teamA, teamB: picked.teamB });
+    recordMatchupHistory(picked.teamA, picked.teamB);
+  }
+  return teams;
+}
+
+function buildTeamsForType(type, pool, neededTeams) {
+  if (type === 'M') return buildTeamsFromPool(pool.filter(p => p.gender === 'M'), neededTeams, false);
+  if (type === 'F') return buildTeamsFromPool(pool.filter(p => p.gender === 'F'), neededTeams, false);
+  if (type === 'random') return buildTeamsFromPool(pool, neededTeams, true);
+  return buildMixedDoublesTeams(pool, neededTeams);
+}
+
+function find(name){ return players.find(p=>p.name===name); }
+
+/* ---------- Special match (manual courts 1-3 for the next round only) ---------- */
+
+function openSpecialMatchModal() {
+  const active = players.filter(p => !p.retired);
+  if (active.length < 4) { alert("Add at least 4 active players to create a special matchup."); return; }
+
+  document.getElementById('specialCourt2Fields').style.display = courts.length >= 2 ? 'block' : 'none';
+  document.getElementById('specialCourt3Fields').style.display = courts.length >= 3 ? 'block' : 'none';
+
+  const fieldIds = ['spC1A1','spC1A2','spC1B1','spC1B2','spC2A1','spC2A2','spC2B1','spC2B2','spC3A1','spC3A2','spC3B1','spC3B2'];
+  const optionsHtml = `<option value="">Select player</option>` + active.map(p=>`<option value="${p.name}">${p.name}</option>`).join('');
+  fieldIds.forEach(id => { document.getElementById(id).innerHTML = optionsHtml; });
+
+  // Pre-fill with whatever's already queued, so reopening is a real edit
+  const prefill = (prefix, matchup) => {
+    if (!matchup) return;
+    const setVal = (id, p) => { if (p) document.getElementById(id).value = p.name; };
+    setVal(prefix+'A1', matchup.teamA[0]);
+    setVal(prefix+'A2', matchup.teamA[1]);
+    setVal(prefix+'B1', matchup.teamB[0]);
+    setVal(prefix+'B2', matchup.teamB[1]);
+  };
+  if (pendingSpecialMatchup) {
+    prefill('spC1', pendingSpecialMatchup.court1);
+    prefill('spC2', pendingSpecialMatchup.court2);
+    prefill('spC3', pendingSpecialMatchup.court3);
+  }
+
+  document.getElementById('specialModalTitle').innerText = pendingSpecialMatchup ? 'Edit special matchup' : 'Create special matchup';
+  document.getElementById('specialClearRow').style.display = pendingSpecialMatchup ? 'flex' : 'none';
+
+  showModal('specialModal');
+}
+
+function closeSpecialModal() { hideModal('specialModal'); }
+
+function clearSpecialMatchup() {
+  if (!confirm("Clear the queued special matchup? Courts will just rotate normally next round.")) return;
+  pendingSpecialMatchup = null;
+  updateSpecialBadge();
+  autosave();
+  closeSpecialModal();
+}
+
+/* Reads the 4 player slots for one special-match court. Court 1 is always
+   required; Court 2/3 are optional — leaving all four blank skips that
+   court entirely, but a partial fill is rejected. */
+function readSpecialCourtSlot(prefix, courtLabel, optional) {
+  const get = id => find(document.getElementById(id).value);
+  const a1 = get(prefix+'A1'), a2 = get(prefix+'A2'), b1 = get(prefix+'B1'), b2 = get(prefix+'B2');
+  const anyFilled = a1 || a2 || b1 || b2;
+
+  if (optional && !anyFilled) return { ok: true, matchup: null, names: null };
+  if (!a1 || !a2 || !b1 || !b2) {
+    return { ok: false, error: `Fill every slot for ${courtLabel}${optional ? ', or leave it entirely blank.' : '.'}` };
+  }
+  const names = [a1,a2,b1,b2];
+  if (new Set(names).size < 4) return { ok: false, error: "Each player can only appear once per court." };
+  return { ok: true, matchup: { teamA:[a1,a2], teamB:[b1,b2] }, names };
+}
+
+function saveSpecialMatchup() {
+  const r1 = readSpecialCourtSlot('spC1', 'Court 1', false);
+  if (!r1.ok) return alert(r1.error);
+
+  let court2 = null, court3 = null;
+  const allNames = [...r1.names];
+
+  if (courts.length >= 2) {
+    const r2 = readSpecialCourtSlot('spC2', 'Court 2', true);
+    if (!r2.ok) return alert(r2.error);
+    if (r2.matchup) { court2 = r2.matchup; allNames.push(...r2.names); }
+  }
+
+  if (courts.length >= 3) {
+    const r3 = readSpecialCourtSlot('spC3', 'Court 3', true);
+    if (!r3.ok) return alert(r3.error);
+    if (r3.matchup) { court3 = r3.matchup; allNames.push(...r3.names); }
+  }
+
+  if (new Set(allNames).size < allNames.length) {
+    return alert("A player can only be assigned to one special-match court.");
+  }
+
+  pendingSpecialMatchup = { court1: r1.matchup, court2, court3 };
+  updateSpecialBadge();
+  closeSpecialModal();
+  autosave();
+
+  const labels = ['Court 1'];
+  if (court2) labels.push('Court 2');
+  if (court3) labels.push('Court 3');
+  const filledCourts = labels.length === 1
+    ? labels[0]
+    : labels.slice(0,-1).join(', ') + ' and ' + labels[labels.length-1];
+  alert(`Saved. This matchup will be used for ${filledCourts} on the next round.`);
+}
+
+function updateSpecialBadge() {
+  document.getElementById('specialQueuedDot').style.display = pendingSpecialMatchup ? 'inline-block' : 'none';
+}
+
+/* ---------- Round generation ---------- */
+
+function assignRound() {
+  courts.forEach(c=>{ c.teamA = []; c.teamB = []; c.winner = null; c.isSpecial = false; });
+
+  playedLastRoundNames = new Set();
+  lastRoundSummary.forEach(c => {
+    c.teamA.forEach(n => playedLastRoundNames.add(n));
+    c.teamB.forEach(n => playedLastRoundNames.add(n));
+  });
+
+  let usedPlayers = [];
+  let specialSlots = 0;
+
+  if (pendingSpecialMatchup) {
+    const slots = [pendingSpecialMatchup.court1, pendingSpecialMatchup.court2, pendingSpecialMatchup.court3].filter(Boolean);
+    slots.slice(0, courts.length).forEach((matchup, idx) => {
+      const court = courts[idx];
+      court.teamA = matchup.teamA;
+      court.teamB = matchup.teamB;
+      court.isSpecial = true;
+      usedPlayers.push(...matchup.teamA, ...matchup.teamB);
+      recordMatchupHistory(matchup.teamA, matchup.teamB);
+      specialSlots++;
+    });
+    pendingSpecialMatchup = null;
+    updateSpecialBadge();
+  }
+
+  const remainingCourts = courts.filter(c => !c.isSpecial);
+  let eligiblePool = players.filter(p => !p.retired && !usedPlayers.includes(p));
+
+  const shortfalls = [];
+  ['M','F','mixed','random'].forEach(type => {
+    const courtsOfType = remainingCourts.filter(c => c.matchType === type);
+    if (!courtsOfType.length) return;
+
+    const teams = buildTeamsForType(type, eligiblePool, courtsOfType.length);
+    const usedThisType = [];
+    teams.forEach(t => usedThisType.push(...t.teamA, ...t.teamB));
+    eligiblePool = eligiblePool.filter(p => !usedThisType.includes(p));
+
+    courtsOfType.forEach((court, idx) => {
+      if (teams[idx]) {
+        court.teamA = teams[idx].teamA;
+        court.teamB = teams[idx].teamB;
+        [...teams[idx].teamA, ...teams[idx].teamB].forEach(p => p.lastCourt = court.id);
+      }
+    });
+
+    if (teams.length < courtsOfType.length) shortfalls.push(type);
+  });
+
+  if (shortfalls.length) {
+    const typeLabels = { M:'Male', F:'Female', mixed:'Mixed doubles', random:'Random' };
+    const labels = shortfalls.map(t => typeLabels[t]).join(', ');
+    alert(`Not enough eligible players for: ${labels}. Those courts will show "Waiting for players" until you add more, un-retire someone, or change that court's match type.`);
+  }
+
+  renderCourts();
+  updateWaitingList();
+  renderLastRound();
+  updateNextRoundButton();
+  autosave();
+}
+
+function captureLastRound() {
+  const played = courts.filter(c => c.teamA.length === 2 && c.teamB.length === 2);
+  if (!played.length) return;
+  lastRoundSummary = played.map(c => ({
+    id: c.id,
+    teamA: c.teamA.map(p=>p.name),
+    teamB: c.teamB.map(p=>p.name),
+    winner: c.winner
+  }));
+}
+
+function renderLastRound() {
+  const el = document.getElementById('lastRoundList');
+  if (!lastRoundSummary.length) {
+    el.innerHTML = `<div class="empty-note">No completed rounds yet.</div>`;
+    return;
+  }
+  el.innerHTML = lastRoundSummary.map(c => `
+    <div class="last-round-row">
+      <span class="last-round-court">Court ${c.id}</span>
+      <span class="last-round-names">${c.teamA.join(' &amp; ')}<span class="vs">vs</span>${c.teamB.join(' &amp; ')}${c.winner ? ` — <strong>${(c.winner==='A'?c.teamA:c.teamB).join('/')} won</strong>` : ''}</span>
+    </div>
+  `).join('');
+}
+
+/* Ready to advance if courts haven't started yet (first round), or every
+   court that actually has a full matchup has reported a winner. Courts
+   that never filled (not enough players) don't block progress. */
+function nextRoundReady() {
+  if (courts.length === 0) return false;
+  if (!roundStarted) return true;
+  return courts.every(c => (c.teamA.length < 2 || c.teamB.length < 2) || c.winner !== null);
+}
+
+function updateNextRoundButton() {
+  document.getElementById('nextRoundBtn').disabled = !nextRoundReady();
+}
+
+function nextRound() {
+  if (courts.length === 0) { alert("Set your number of courts first."); return; }
+  if (!nextRoundReady()) {
+    alert("Select a winner on every court before starting the next round.");
+    return;
+  }
+  captureLastRound();
+  roundNumber = roundStarted ? roundNumber + 1 : 1;
+  roundStarted = true;
+  document.getElementById("roundDisplay").innerText = roundNumber;
+  assignRound();
+}
+
+function win(index, team) {
+  pendingCourt = index;
+  pendingWinner = team;
+  const c = courts[index];
+  const label = c.isSpecial ? 'the special matchup' : `Court ${c.id}`;
+  document.getElementById("confirmText").innerText = `Confirm Team ${team} wins ${label}?`;
+  showModal('winConfirm');
+}
+
+function confirmWin(yes) {
+  hideModal('winConfirm');
+  if (!yes) return;
+
+  const c = courts[pendingCourt];
+  if (pendingWinner === "A") {
+    c.teamA.forEach(p => { p.wins++; p.games++; });
+    c.teamB.forEach(p => { p.losses++; p.games++; });
+    c.winner = "A";
+  } else {
+    c.teamB.forEach(p => { p.wins++; p.games++; });
+    c.teamA.forEach(p => { p.losses++; p.games++; });
+    c.winner = "B";
+  }
+
+  renderCourts();
+  renderStandings();
+  updateNextRoundButton();
+  autosave();
+}
+
+function resetAll() {
+  if (!confirm("Reset all scores, wins, and matchups? This can't be undone.")) return;
+
+  roundNumber = 0;
+  roundStarted = false;
+  pendingSpecialMatchup = null;
+  lastRoundSummary = [];
+
+  players.forEach(p=>{ p.wins = 0; p.losses = 0; p.games = 0; p.lastCourt = null; p.partners = {}; p.opponents = {}; p.retired = false; });
+  courts.forEach(c=>{ c.teamA = []; c.teamB = []; c.winner = null; c.isSpecial = false; });
+
+  document.getElementById("roundDisplay").innerText = "1";
+
+  renderPlayers();
+  renderCourts();
+  renderCourtTypeSettings();
+  renderStandings();
+  updateWaitingList();
+  renderLastRound();
+  updateSpecialBadge();
+  updateNextRoundButton();
+  autosave();
+}
+
+function zoneContent(c, i, side){
+  const team = side === 'A' ? c.teamA : c.teamB;
+  const full = c.teamA.length===2 && c.teamB.length===2;
+  const names = team.length
+    ? `<div class="zone-team">${team.map(p=>p.name).join(" &amp; ")}</div>`
+    : `<div class="zone-team is-empty">Waiting for players</div>`;
+
+  let action = '';
+  if (full && !c.winner) {
+    action = `<button class="zone-win-btn" onclick="win(${i},'${side}')">Team ${side} wins</button>`;
+  } else if (c.winner === side) {
+    action = `<span class="zone-winner-tag">Winner</span>`;
+  }
+
+  let stateClass = '';
+  if (c.winner) stateClass = c.winner === side ? 'is-winner' : 'is-loser';
+
+  return `<div class="court-zone zone-${side.toLowerCase()} ${stateClass}">
+      <div class="kitchen-line"></div>
+      ${names}
+      ${action}
+    </div>`;
+}
+
+function renderCourts() {
+  const el = document.getElementById("courts");
+  if (!courts.length) {
+    el.innerHTML = `<div class="court-not-ready">Set your number of courts above to get started.</div>`;
+    return;
+  }
+  el.innerHTML = courts.map((c,i)=>`
+    <div class="court-card ${c.isSpecial ? 'showcase-card' : ''}">
+      <div class="${c.isSpecial ? 'showcase-badge' : 'court-badge'}">${c.isSpecial ? 'Special matchup' : `Court ${c.id}`}</div>
+      ${!c.isSpecial ? `<button class="court-edit-btn" title="Edit matchup" onclick="editMatchup(${i})">✎</button>` : ''}
+      ${zoneContent(c,i,'A')}
+      <div class="net-line"><span>Net</span></div>
+      ${zoneContent(c,i,'B')}
+    </div>
+  `).join("");
+}
+
+function editMatchup(i) {
+  const c = courts[i];
+  editCourtIndex = i;
+
+  const current = new Set([...c.teamA, ...c.teamB]);
+  const available = players.filter(p => !current.has(p) && !p.retired);
+
+  const slots = [
+    { id:"editA1", p:c.teamA[0] },
+    { id:"editA2", p:c.teamA[1] },
+    { id:"editB1", p:c.teamB[0] },
+    { id:"editB2", p:c.teamB[1] }
+  ];
+
+  slots.forEach(s=>{
+    const sel = document.getElementById(s.id);
+    sel.innerHTML = "";
+    if (s.p) sel.innerHTML += `<option value="${s.p.name}">${s.p.name} (current)</option>`;
+    sel.innerHTML += `<option disabled>──────────</option>`;
+    available.forEach(p=> sel.innerHTML += `<option value="${p.name}">${p.name}</option>`);
+  });
+
+  showModal('editPopup');
+}
+
+function closeEdit() { hideModal('editPopup'); }
+
+function saveEdit() {
+  const c = courts[editCourtIndex];
+  const a1 = find(document.getElementById("editA1").value);
+  const a2 = find(document.getElementById("editA2").value);
+  const b1 = find(document.getElementById("editB1").value);
+  const b2 = find(document.getElementById("editB2").value);
+
+  if (!a1 || !a2 || !b1 || !b2) return alert("Choose a player for every slot.");
+  if (new Set([a1,a2,b1,b2]).size < 4) return alert("Each player can only appear once in a matchup.");
+
+  c.teamA = [a1,a2];
+  c.teamB = [b1,b2];
+
+  closeEdit(); renderCourts(); updateWaitingList();
+  autosave();
+}
+
+function updateWaitingList() {
+  const onCourt = new Set();
+  courts.forEach(c=>{
+    c.teamA.forEach(p=>onCourt.add(p));
+    c.teamB.forEach(p=>onCourt.add(p));
+  });
+  const waiting = players.filter(p=>!onCourt.has(p) && !p.retired);
+  const el = document.getElementById("waitingList");
+  el.innerHTML = waiting.length
+    ? waiting.map(p=>`<span class="next-up-chip">${p.name}</span>`).join("")
+    : `<div class="empty-note">Everyone's on a court.</div>`;
+}
+
+function renderStandings() {
+  const sorted = [...players].sort((a,b)=>{
+    if (b.wins !== a.wins) return b.wins - a.wins;
+    if (a.losses !== b.losses) return a.losses - b.losses;
+    return a.games - b.games;
+  });
+
+  const medals = ['🥇','🥈','🥉'];
+  const body = document.getElementById("standingsBody");
+
+  if (!sorted.length) {
+    body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#4C6068;padding:20px 0;">No scores yet. Standings appear after the first game.</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = sorted.map((p,i)=>`
+    <tr>
+      <td><span class="rank-cell">${i<3?`<span class="rank-medal">${medals[i]}</span>`:''}${p.name}${p.retired ? '<span class="retired-tag">Retired</span>' : ''}</span></td>
+      <td class="num">${p.wins}</td>
+      <td class="num">${p.losses}</td>
+      <td class="num">${p.games}</td>
+    </tr>
+  `).join("");
+}
+
+/* Timer */
+let audioCtx = null;
+let alarmInterval = null;
+
+function ensureAudioContext() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+/* ---------- Announcement (live mic → speaker) ----------
+   Captures the device microphone and routes it straight to the audio
+   output. When the Android device (or phone/tablet) is paired with a
+   Bluetooth speaker, the operating system sends this output to that
+   speaker automatically — turning the app into a simple PA / megaphone
+   the facilitator can use to announce results between rounds. */
+let micStream = null;
+let micSource = null;
+let micGain = null;
+let announcing = false;
+
+async function toggleAnnouncement() {
+  if (announcing) { stopAnnouncement(); return; }
+  try {
+    ensureAudioContext();
+    stopAlarm();                 // silence the end-of-round beep so the voice is clear
+    clearMicAttention();
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,  // helps suppress the howl/feedback loop
+        noiseSuppression: true,
+        autoGainControl: true
+      }
+    });
+    micSource = audioCtx.createMediaStreamSource(micStream);
+    micGain = audioCtx.createGain();
+    const slider = document.getElementById('micVolSlider');
+    micGain.gain.value = slider ? parseFloat(slider.value) : 1.3;
+    micSource.connect(micGain).connect(audioCtx.destination);
+    announcing = true;
+    updateMicUI();
+  } catch (e) {
+    announcing = false;
+    updateMicUI();
+    alert('Microphone unavailable.\n\n' + (e && e.message ? e.message : e) +
+          '\n\nMake sure the app has permission to use the microphone, ' +
+          'then try again. For sound in the room, pair a Bluetooth speaker ' +
+          'with this device first.');
+  }
+}
+
+function stopAnnouncement() {
+  announcing = false;
+  try { if (micSource) micSource.disconnect(); } catch (e) {}
+  try { if (micGain) micGain.disconnect(); } catch (e) {}
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); }
+  micSource = null; micGain = null; micStream = null;
+  updateMicUI();
+}
+
+function setMicVolume(v) {
+  if (micGain) micGain.gain.value = parseFloat(v);
+}
+
+function updateMicUI() {
+  const btn = document.getElementById('micBtn');
+  const label = document.getElementById('micBtnLabel');
+  const vol = document.getElementById('micVol');
+  const dot = document.getElementById('micLiveDot');
+  if (!btn) return;
+  if (announcing) {
+    btn.classList.add('mic-on');
+    btn.classList.remove('mic-attn');
+    btn.setAttribute('aria-pressed', 'true');
+    if (label) label.textContent = 'Announcement · ON';
+    if (dot) dot.style.display = 'inline-block';
+    if (vol) vol.classList.add('show');
+  } else {
+    btn.classList.remove('mic-on');
+    btn.setAttribute('aria-pressed', 'false');
+    if (label) label.textContent = 'Announcement';
+    if (dot) dot.style.display = 'none';
+    if (vol) vol.classList.remove('show');
+  }
+}
+
+function flagMicAttention() {
+  const btn = document.getElementById('micBtn');
+  if (btn && !announcing) btn.classList.add('mic-attn');
+}
+function clearMicAttention() {
+  const btn = document.getElementById('micBtn');
+  if (btn) btn.classList.remove('mic-attn');
+}
+
+function playBeep() {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'square';
+  osc.frequency.value = 880;
+  gain.gain.value = 0.18;
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.35);
+}
+
+function startAlarm() {
+  stopAlarm();
+  document.getElementById("timerDisplay").classList.add('timer-alarm');
+  playBeep();
+  alarmInterval = setInterval(playBeep, 700);
+}
+
+function stopAlarm() {
+  if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+  document.getElementById("timerDisplay").classList.remove('timer-alarm');
+}
+
+function startTimer() {
+  clearInterval(timer);
+  stopAlarm();
+  clearMicAttention();
+  ensureAudioContext();
+  timer = setInterval(()=>{
+    if (timeLeft>0) {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft === 0) {
+        clearInterval(timer);
+        startAlarm();
+        flagMicAttention();   // round over — nudge facilitator to announce
+      }
+    }
+  },1000);
+}
+function pauseTimer() { clearInterval(timer); }
+function resetTimer() {
+  clearInterval(timer);
+  stopAlarm();
+  clearMicAttention();
+  timeLeft = (parseInt(document.getElementById("timerMinutes").value) || 15) * 60;
+  updateTimerDisplay();
+}
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft/60);
+  const s = timeLeft%60;
+  document.getElementById("timerDisplay").innerText = `${m}:${s.toString().padStart(2,"0")}`;
+}
+
+document.addEventListener('keydown', (e)=>{
+  if (e.key === 'Escape') { hideModal('winConfirm'); hideModal('editPopup'); hideModal('specialModal'); }
+});
+
+/* Initial */
+const hadSavedSession = restoreState();
+if (hadSavedSession) {
+  document.getElementById("courtCount").value = courts.length || 1;
+  document.getElementById("roundDisplay").innerText = roundNumber || 1;
+}
+updateTimerDisplay();
+renderPlayers();
+renderCourts();
+renderCourtTypeSettings();
+renderStandings();
+updateWaitingList();
+renderLastRound();
+updateNextRoundButton();
+updateSpecialBadge();
+
+/* Safety-net autosave in case any state change ever slips through without
+   an explicit save call. */
+setInterval(autosave, 4000);
+
+/* ---------- Installable web-app manifest ----------
+   Generated at runtime so the whole app stays a single self-contained file
+   that can still be "Added to Home Screen" as a standalone app. */
+(function injectManifest(){
+  try {
+    var icon = 'data:image/svg+xml;base64,' + btoa(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">' +
+      '<rect width="512" height="512" rx="96" fill="#0A3D52"/>' +
+      '<circle cx="256" cy="256" r="150" fill="#DCEB3F"/>' +
+      '<g fill="#0A3D52">' +
+      '<circle cx="210" cy="210" r="18"/><circle cx="302" cy="210" r="18"/>' +
+      '<circle cx="256" cy="256" r="18"/>' +
+      '<circle cx="210" cy="302" r="18"/><circle cx="302" cy="302" r="18"/>' +
+      '</g></svg>'
+    );
+    var manifest = {
+      name: 'Pickle Fun Matchups',
+      short_name: 'Pickle Matchups',
+      start_url: '.',
+      scope: '.',
+      display: 'standalone',
+      orientation: 'any',
+      background_color: '#F4F8F7',
+      theme_color: '#0A3D52',
+      icons: [{ src: icon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }]
+    };
+    var blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch (e) { /* manifest is a bonus; ignore failures */ }
+})();
+
+/* Reflect initial mic state on load */
+updateMicUI();
+</script>
+
+</body>
+</html>

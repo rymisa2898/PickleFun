@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.picklefun.matchups'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.picklefun.matchups"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "15.0"
+    }
+
+    buildTypes {
+        release {
+            // Simple, unshrunk release so the project builds with no keystore setup.
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// No AndroidX / support dependencies are needed: the app extends the framework
+// Activity and uses the framework WebView, which keeps the build minimal.
+dependencies { }
